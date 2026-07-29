@@ -189,7 +189,7 @@ Examples:
 Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/ProjectSQL.git
+git clone https://github.com/Alka709/ProjectSQL.git
 cd ProjectSQL
 ```
 
