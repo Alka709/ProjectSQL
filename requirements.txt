@@ -6,3 +6,4 @@ psycopg2-binary
 pymysql
 python-dotenv
 langchain-google-genai
+sqlglot
