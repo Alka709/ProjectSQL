@@ -3,3 +3,5 @@
 SQL AGENT notes.txt
 __pycache__/
 .vscode/
+setup_sqlite.py
+test.db

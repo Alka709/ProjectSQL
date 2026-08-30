@@ -2,6 +2,7 @@ from agent.sql_generator import SQLGenerator
 from agent.sql_validator import SQLValidator
 from agent.sql_executor import SQLExecutor
 from agent.answer_generator import AnswerGenerator
+from agent.guardrails import GuardrailsManager
 from database.exceptions import SQLExecutionError
 from agent.memory import ConversationMemory
 
@@ -11,9 +12,15 @@ from database.manager import DatabaseManager
 MAX_REPAIR_ATTEMPTS = 2
 
 class SQLAgent:
-    def __init__(self,llm,db_manager: DatabaseManager):
-        self.llm=llm
-        self.db_manager=db_manager
+    def __init__(
+        self,
+        llm,
+        db_manager: DatabaseManager,
+        guardrails: GuardrailsManager | None = None,
+    ):
+        self.llm = llm
+        self.db_manager = db_manager
+        self.guardrails = guardrails
         self.memory = ConversationMemory()
 
         self.generator = SQLGenerator(
@@ -22,33 +29,25 @@ class SQLAgent:
             self.memory,
         )
 
-        self.validator=SQLValidator()
-        self.executor=SQLExecutor(db_manager)
-        self.answer_generator=AnswerGenerator(llm)
-
-    # def ask(self,question: str)-> dict:
-    #     sql=self.generator.generate(question)
-
-    #     if not self.validator.validate(sql):
-    #         raise ValueError("Unsafe SQL Generated")
-        
-    #     results=self.executor.execute(sql)
-
-    #     answer=self.answer_generator.generate(
-    #         question=question,
-    #         sql=sql,
-    #         results=results
-    #     )
-
-    #     return{
-    #         "question":question,
-    #         "sql":sql,
-    #         "results":results,
-    #         "answer":answer
-    #     }
+        self.validator = SQLValidator()
+        self.executor = SQLExecutor(db_manager)
+        self.answer_generator = AnswerGenerator(llm)
 
     def ask(self, question: str) -> dict:
 
+        # ── Input guardrail ──────────────────────────────────────
+        if self.guardrails is not None:
+            input_result = self.guardrails.check_input(question)
+            if not input_result.is_allowed:
+                return {
+                    "question": question,
+                    "sql": None,
+                    "results": None,
+                    "answer": input_result.message,
+                    "blocked": True,
+                }
+
+        # ── SQL generation & execution ───────────────────────────
         sql = self.generator.generate(question)
 
         if not self.validator.validate(sql):
@@ -85,6 +84,12 @@ class SQLAgent:
             sql=sql,
             results=results,
         )
+
+        # ── Output guardrail ─────────────────────────────────────
+        if self.guardrails is not None:
+            output_result = self.guardrails.check_output(answer)
+            if not output_result.is_allowed:
+                answer = output_result.message
 
         self.memory.add(
             question=question,

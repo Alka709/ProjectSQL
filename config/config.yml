@@ -1,0 +1,19 @@
+# NeMo Guardrails configuration for ProjectSQL
+# Uses Colang 1.0 with the LangChain framework bridge for Google Gemini
+
+colang_version: "1.0"
+
+models:
+  - type: main
+    engine: google_genai
+    model: gemini-2.5-flash
+    parameters:
+      temperature: 0
+
+rails:
+  input:
+    flows:
+      - self check input
+  output:
+    flows:
+      - self check output

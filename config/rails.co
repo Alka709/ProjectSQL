@@ -1,0 +1,28 @@
+# Colang 1.0 — Guardrail flows for ProjectSQL
+
+# ── Input guardrail ──────────────────────────────────────────────
+# Runs before the user message reaches the LLM.
+# If the self-check action returns False the bot refuses and stops.
+
+define bot refuse to respond
+  "I'm sorry, but I cannot process that request. Please ask a valid database question."
+
+define subflow self check input
+  $allowed = execute self_check_input
+  if not $allowed
+    bot refuse to respond
+    stop
+
+# ── Output guardrail ─────────────────────────────────────────────
+# Runs after the LLM generates a response.
+# If the self-check action returns False the bot replaces its
+# response with a safe refusal message.
+
+define bot refuse to respond output
+  "I'm sorry, but I cannot share that information as it may contain sensitive data."
+
+define subflow self check output
+  $allowed = execute self_check_output
+  if not $allowed
+    bot refuse to respond output
+    stop
