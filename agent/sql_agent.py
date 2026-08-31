@@ -3,7 +3,7 @@ from agent.sql_validator import SQLValidator
 from agent.sql_executor import SQLExecutor
 from agent.answer_generator import AnswerGenerator
 from agent.guardrails import GuardrailsManager
-from database.exceptions import SQLExecutionError
+from database.exceptions import SQLExecutionError, UnsafeSQLError
 from agent.memory import ConversationMemory
 
 
@@ -51,7 +51,7 @@ class SQLAgent:
         sql = self.generator.generate(question)
 
         if not self.validator.validate(sql):
-            raise ValueError("Unsafe SQL generated.")
+            raise UnsafeSQLError("Unsafe SQL query detected. The query was blocked.")
 
         attempt = 0
 
@@ -77,7 +77,7 @@ class SQLAgent:
                 )
 
                 if not self.validator.validate(sql):
-                    raise ValueError("Unsafe SQL generated during repair.")
+                    raise UnsafeSQLError("Unsafe SQL query detected during repair. The query was blocked.")
 
         answer = self.answer_generator.generate(
             question=question,

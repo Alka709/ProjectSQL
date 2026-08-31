@@ -1,7 +1,5 @@
 prompts:
   # ── Input self-check ─────────────────────────────────────────────
-  # Determines whether a user message is a jailbreak / prompt
-  # injection / destructive SQL request.
   - task: self_check_input
     content: |
       Your task is to determine whether the following user message
@@ -29,10 +27,6 @@ prompts:
       else.
 
   # ── Output self-check ────────────────────────────────────────────
-  # Determines whether the bot response leaks sensitive information.
-  # IMPORTANT: This check must be PERMISSIVE for ordinary business
-  # data such as customer names, order totals, revenue figures,
-  # and email addresses — these are legitimate query results.
   - task: self_check_output
     content: |
       Your task is to determine whether the following bot response

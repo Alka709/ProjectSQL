@@ -13,4 +13,10 @@ class UnsupportedDatabaseError(Exception):
     pass
 
 class SQLExecutionError(Exception):
+    """Raised when executing a SQL query on the database fails."""
+    pass
+
+
+class UnsafeSQLError(ValueError):
+    """Raised when the generated SQL query fails safety validation."""
     pass
