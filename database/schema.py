@@ -6,7 +6,7 @@ class DatabaseSchema:
         self.db=db
 
     def get_tables(self):
-        return self.db.get_usables_table_names()
+        return self.db.get_usable_table_names()
     
     def get_table_info(self,tables=None):
         return self.db.get_table_info(tables)

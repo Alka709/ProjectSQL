@@ -50,7 +50,14 @@ class SQLAgent:
         # ── SQL generation & execution ───────────────────────────
         sql = self.generator.generate(question)
 
-        if not self.validator.validate(sql):
+        dialect = None
+        if self.db_manager is not None and self.db_manager.is_connected():
+            try:
+                dialect = self.db_manager.get_database().dialect
+            except Exception:
+                dialect = None
+
+        if not self.validator.validate(sql, dialect=dialect):
             raise UnsafeSQLError("Unsafe SQL query detected. The query was blocked.")
 
         attempt = 0
@@ -76,7 +83,7 @@ class SQLAgent:
                     error=str(error),
                 )
 
-                if not self.validator.validate(sql):
+                if not self.validator.validate(sql, dialect=dialect):
                     raise UnsafeSQLError("Unsafe SQL query detected during repair. The query was blocked.")
 
         answer = self.answer_generator.generate(

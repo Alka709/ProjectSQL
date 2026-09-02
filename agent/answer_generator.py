@@ -26,5 +26,6 @@ Query Results:
 Answer:
 """
         
-        response=self.llm.invoke(prompt)
-        return response.content.strip()
+        response = self.llm.invoke(prompt)
+        content = response.content if isinstance(response.content, str) else str(response.content)
+        return content.strip()

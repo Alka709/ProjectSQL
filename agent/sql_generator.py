@@ -34,19 +34,21 @@ class SQLGenerator:
         SQL:
         """
 
-        response=self.llm.invoke(prompt)
-        sql=self._clean_sql(response.content)
+        response = self.llm.invoke(prompt)
+        content = response.content if isinstance(response.content, str) else str(response.content)
+        sql = self._clean_sql(content)
 
         return sql
 
-    def _clean_sql(self,sql:str)-> str:
-        #removes markdown formatting from llm output
-
-        sql=sql.strip()
-        sql=re.sub(r"^```sql","",sql,flags=re.IGNORECASE)
-        sql=re.sub(r"^```","",sql)
-        sql=re.sub(r"```$","",sql)
-
+    def _clean_sql(self, sql: str) -> str:
+        # Extracts SQL from markdown code blocks or cleans surrounding backticks
+        sql = sql.strip()
+        match = re.search(r"```(?:sql)?\s*([\s\S]*?)\s*```", sql, flags=re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+        sql = re.sub(r"^```sql\s*", "", sql, flags=re.IGNORECASE)
+        sql = re.sub(r"^```\s*", "", sql)
+        sql = re.sub(r"\s*```$", "", sql)
         return sql.strip()
     
     def repair(self,question: str, previous_sql: str,error: str)->str:
@@ -74,5 +76,6 @@ class SQLGenerator:
 
     Corrected SQL:
     """
-        response=self.llm.invoke(prompt)
-        return self._clean_sql(response.content)
+        response = self.llm.invoke(prompt)
+        content = response.content if isinstance(response.content, str) else str(response.content)
+        return self._clean_sql(content)

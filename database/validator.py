@@ -26,10 +26,12 @@ def validate_database_url(database_url:str):
         raise InvalidDatabaseURLError(str(e))
     
     dialect=parsed_url.drivername.split("+")[0]
+    if dialect == "postgres":
+        dialect = "postgresql"
 
     if dialect not in SUPPORTED_DATABASES:
         raise UnsupportedDatabaseError(
-            f"{dialect} is not suppported"
+            f"{dialect} is not supported"
         )
 
     return parsed_url

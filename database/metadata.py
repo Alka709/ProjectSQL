@@ -2,8 +2,8 @@ from sqlalchemy import inspect
 from sqlalchemy.engine import Engine
 
 class DatabaseMetadata:
-    def __init__(self,engine: Engine):
-        self.inspect=inspect(engine)
+    def __init__(self, engine: Engine):
+        self.inspector = inspect(engine)
 
     def get_tables(self)->list[str]:
         return self.inspector.get_table_names()
